@@ -1,0 +1,7 @@
+{
+  "Name": "Application Switcher",
+  "Description": "Launch or switch desktop and Store apps, displaying their icons.",
+  "com.local.appswitcher.open": {
+    "Name": "Launch or Switch App"
+  }
+}

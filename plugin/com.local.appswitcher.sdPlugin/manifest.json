@@ -1,0 +1,35 @@
+{
+  "Name": "Application Switcher",
+  "Description": "Launch or switch desktop and Store apps, displaying their icons.",
+  "Author": "Local",
+  "Version": "1.1.0",
+  "PluginUUID": "com.local.appswitcher",
+  "CodePaths": {
+    "x86_64-pc-windows-msvc": "AppSwitcher.exe"
+  },
+  "CodePathWin": "AppSwitcher.exe",
+  "Icon": "icons/app",
+  "Category": "Application Switcher",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Actions": [
+    {
+      "Name": "Launch or Switch App",
+      "UUID": "com.local.appswitcher.open",
+      "Icon": "icons/app",
+      "PropertyInspectorPath": "inspector/index.html",
+      "Controllers": [
+        "Keypad"
+      ],
+      "States": [
+        {
+          "Image": "icons/app"
+        }
+      ]
+    }
+  ]
+}

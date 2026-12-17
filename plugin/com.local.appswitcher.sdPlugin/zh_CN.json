@@ -1,0 +1,7 @@
+{
+  "Name": "应用启动与切换",
+  "Description": "启动或切换桌面及商店应用，并显示程序图标。",
+  "com.local.appswitcher.open": {
+    "Name": "启动或切换应用"
+  }
+}

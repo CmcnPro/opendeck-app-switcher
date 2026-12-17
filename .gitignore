@@ -1,0 +1,16 @@
+# .NET build output and local IDE settings
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Published binaries (regenerate with dotnet publish)
+/plugin/com.local.appswitcher.sdPlugin/*.exe
+/plugin/com.local.appswitcher.sdPlugin/*.dll
+/plugin/com.local.appswitcher.sdPlugin/*.pdb
+/plugin/com.local.appswitcher.sdPlugin/*.deps.json
+/plugin/com.local.appswitcher.sdPlugin/*.runtimeconfig.json
+
+# Runtime logs
+*.log

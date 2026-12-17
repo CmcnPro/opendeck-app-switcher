@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
+body{background:#202124;color:#eee;font:13px "Segoe UI",sans-serif;margin:16px}label{display:block;margin-bottom:7px} .row{display:flex;gap:6px} input{flex:1;min-width:0;background:#111;color:#fff;border:1px solid #555;border-radius:4px;padding:8px}button{background:#454950;color:white;border:0;border-radius:4px;padding:8px 12px;cursor:pointer}button:disabled,input:disabled{opacity:.5} p{color:#aaa;line-height:1.5}#status{color:#bcd2ff}
+</style></head><body>
+<label for="path" id="pathLabel"></label><div class="row"><input id="path" type="text" disabled><button id="browse" disabled></button></div>
+<p><button id="browseApps" disabled></button></p>
+<p id="selected"></p><p id="help"></p><p id="status"></p>
+<script>
+const translations = {
+  en: {pathLabel:'Application path (.exe)', placeholder:'Example: C:\\Program Files\\...\\app.exe', browse:'Browse…', browseApps:'Choose Windows Store app…', help:'The app icon is displayed automatically. Press the key to switch to an open window or launch the app.', connecting:'Connecting…', selected:'Current Store app: ', busy:'The file picker is already open. Complete or cancel your selection first.', error:'Could not open the file picker. Check the plugin log or paste the path directly.', chosen:'Application selected', disconnected:'Connection lost. Reopen the settings.', saved:'Saved', opening:'Opening the file picker…', loading:'Loading Windows apps…'},
+  zh_CN: {pathLabel:'应用程序路径（.exe）', placeholder:'例如 C:\\Program Files\\...\\app.exe', browse:'浏览…', browseApps:'选择 Windows 商店应用…', help:'选择程序后将自动显示其图标。按键时：窗口已打开则切换到窗口；否则启动程序。', connecting:'正在连接…', selected:'当前商店应用：', busy:'文件选择框已打开，请先完成选择或取消。', error:'无法打开文件选择框，请检查插件日志或直接粘贴路径。', chosen:'已选择应用程序', disconnected:'连接已断开，请重新打开设置。', saved:'已保存', opening:'正在打开文件选择框…', loading:'正在加载 Windows 应用列表…'}
+};
+let ws, context, settings = {}, loaded = false, language = 'en', t = translations.en;
+const path = document.querySelector('#path'), browse = document.querySelector('#browse'), browseApps = document.querySelector('#browseApps'), status = document.querySelector('#status'), selected = document.querySelector('#selected');
+function localize(info) { try { const v = typeof info === 'string' ? JSON.parse(info) : info; language = /^zh[-_]cn$/i.test(v?.application?.language || '') ? 'zh_CN' : 'en'; } catch (_) { language = 'en'; } t = translations[language]; document.documentElement.lang = language === 'zh_CN' ? 'zh-CN' : 'en'; document.querySelector('#pathLabel').textContent=t.pathLabel; path.placeholder=t.placeholder; browse.textContent=t.browse; browseApps.textContent=t.browseApps; document.querySelector('#help').textContent=t.help; status.textContent=t.connecting; }
+function send(value) { if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(value)); }
+function show(s) { settings = s || {}; path.value = settings.path || ''; selected.textContent = settings.appId ? t.selected + (settings.name || settings.appId) : ''; }
+function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
+  localize(info); context = uuid;
+  try { show(JSON.parse(actionInfo).payload.settings); } catch (_) {}
+  ws = new WebSocket(`ws://127.0.0.1:${port}`);
+  ws.onopen = () => { send({event:registerEvent,uuid:context}); send({event:'getSettings',context}); };
+  ws.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    if (msg.event === 'didReceiveSettings' && msg.context === context) {
+      show(msg.payload.settings); loaded = true; path.disabled = browse.disabled = browseApps.disabled = false; status.textContent = '';
+    } else if (msg.event === 'sendToPropertyInspector' && msg.payload) {
+      if (msg.payload.cancelled) status.textContent = '';
+      else if (msg.payload.browseBusy) status.textContent = t.busy;
+      else if (msg.payload.browseError) status.textContent = t.error;
+      else { show(msg.payload); status.textContent = t.chosen; }
+    }
+  };
+  ws.onclose = () => { loaded = false; path.disabled = browse.disabled = browseApps.disabled = true; status.textContent = t.disconnected; };
+}
+path.addEventListener('change', () => { if (!loaded) return; settings = {...settings, path:path.value.trim(), appId:'', name:''}; selected.textContent = ''; send({event:'setSettings',context,payload:settings}); status.textContent = t.saved; });
+browse.addEventListener('click', () => { status.textContent = t.opening; send({event:'sendToPlugin',action:'com.local.appswitcher.open',context,payload:{command:'browse',language}}); });
+browseApps.addEventListener('click', () => { status.textContent = t.loading; send({event:'sendToPlugin',action:'com.local.appswitcher.open',context,payload:{command:'browseApps',language}}); });
+</script></body></html>
