@@ -11,6 +11,12 @@ Windows 版 OpenDeck 插件，可与 Mirabox M18 设备插件一起使用。每�
 - 使用文件选择框或可搜索的 Windows 商店应用列表选择应用。
 - 跟随 OpenDeck 的 English 或简体中文语言设置。
 
+## 下载与安装
+
+1. 从 [GitHub Releases](https://github.com/CmcnPro/opendeck-app-switcher/releases) 下载 `app-switcher-win-x64.zip`。Windows x64 版本为自包含构建，无需另行安装 .NET。
+2. 完全退出 OpenDeck（包括系统托盘），解压后将其中的 `com.local.appswitcher.sdPlugin` 文件夹复制到 `%APPDATA%\opendeck\plugins\`。更新时先备份旧插件目录中需要保留的文件，再用解压出的文件夹替换旧目录。
+3. 重新启动 OpenDeck，将需要的动作添加到按键。按键设置由 OpenDeck 保存，不在插件目录中。
+
 ## 安装
 
 以下命令在本插件目录执行。发布的可执行文件和依赖不纳入 Git；从仓库获取源码后，先按下方「构建与测试」中的命令发布。插件目录为 `plugin/com.local.appswitcher.sdPlugin`，然后运行本目录的 `install.ps1`，或在 PowerShell 中执行：
@@ -69,6 +75,10 @@ node .\tests\protocol.cjs
 ```
 
 测试模拟 OpenDeck WebSocket，检查注册、EXE 图标 PNG、无效路径图标重置及报警，以及本机某个打包应用的图标；实际硬件、商店应用启动和窗口激活仍需手动测试。插件异常会写入插件目录下的 `plugin.log`。
+
+## 发布新版本
+
+推送版本标签（例如依次执行 `git tag v1.2.0` 和 `git push origin v1.2.0`）后，GitHub Actions 会构建自包含的 Windows x64 ZIP 并发布 GitHub Release。包含 `-` 的标签会标记为预发布。打标签前请更新 manifest 版本号。
 
 ## 许可证
 

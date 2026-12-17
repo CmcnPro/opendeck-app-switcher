@@ -1,0 +1,43 @@
+name: Build and release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare plugin assets
+        shell: pwsh
+        run: |
+          $source = './plugin/com.local.appswitcher.sdPlugin'
+          $target = './dist/com.local.appswitcher.sdPlugin'
+          New-Item -ItemType Directory -Force $target | Out-Null
+          Copy-Item "$source/manifest.json", "$source/en.json", "$source/zh_CN.json", "$source/icons" -Destination $target -Recurse
+          if (Test-Path "$source/inspector") { Copy-Item "$source/inspector" -Destination $target -Recurse }
+      - name: Publish self-contained Windows x64 plugin
+        shell: pwsh
+        run: |
+          dotnet publish ./src/AppSwitcher.csproj -c Release -r win-x64 --self-contained true -o ./dist/com.local.appswitcher.sdPlugin /p:DebugType=None /p:DebugSymbols=false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Package plugin
+        shell: pwsh
+        run: |
+          if (!(Test-Path './dist/com.local.appswitcher.sdPlugin/AppSwitcher.exe')) { throw 'Plugin executable missing' }
+          Compress-Archive -Path './dist/com.local.appswitcher.sdPlugin' -DestinationPath './app-switcher-win-x64.zip'
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./app-switcher-win-x64.zip
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
