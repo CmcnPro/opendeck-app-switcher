@@ -73,3 +73,7 @@ node .\tests\protocol.cjs
 ```
 
 The mock OpenDeck WebSocket test checks registration, EXE icon PNG output, icon reset and alert for an invalid path, and an installed packaged app's icon. Device behavior, Store app launching, and window activation require manual testing. Plugin exceptions are written to `plugin.log` in the plugin directory.
+
+## License
+
+This project is licensed under the [GNU Affero General Public License v3.0 only](LICENSE) (AGPL-3.0-only).

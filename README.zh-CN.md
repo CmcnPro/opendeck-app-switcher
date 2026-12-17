@@ -69,3 +69,7 @@ node .\tests\protocol.cjs
 ```
 
 测试模拟 OpenDeck WebSocket，检查注册、EXE 图标 PNG、无效路径图标重置及报警，以及本机某个打包应用的图标；实际硬件、商店应用启动和窗口激活仍需手动测试。插件异常会写入插件目录下的 `plugin.log`。
+
+## 许可证
+
+本项目采用 [GNU Affero General Public License v3.0 only](LICENSE)（AGPL-3.0-only）许可证。
